@@ -8,7 +8,7 @@ import {
   formatVelocity,
 } from "../utils/formatters";
 
-const FILTER_OPTIONS = ["ALL", "ALLY", "ENEMY"];
+const FILTER_OPTIONS = ["ALL", "ALLY", "ENEMY", "UNDEFINED"];
 
 function MetricCard({ label, value, tone = "neutral" }) {
   return (
@@ -35,10 +35,6 @@ export default function ControlPanel({
 
   const connectionLabel = formatConnectionLabel(summary.connection.status);
   const connectionTone = summary.connection.status === "open" ? "live" : "warn";
-  const lastFlushAge = summary.lastFlushAt
-    ? `${Math.max(0, Date.now() - summary.lastFlushAt)} ms`
-    : "n/a";
-  const sourceUpdatedAt = formatRelativeTime(summary.latestSourceTimestamp);
 
   const selectedRows = useMemo(() => {
     if (!highlightedTarget) {
@@ -64,40 +60,18 @@ export default function ControlPanel({
   return (
     <aside className="control-panel">
       <div className="panel-section brand-block">
-        <p className="eyebrow">Flight Stream</p>
-        <h2>Realtime tactical surface</h2>
-        <p className="panel-copy">
-          Delta từ WebSocket được coalesce theo frame, map chỉ update layer dữ liệu thay vì reload toàn bộ canvas.
-        </p>
+        <h2>Realtime Tracking</h2>
       </div>
 
       <div className="panel-section">
         <div className="status-row">
           <span className={`status-pill status-${connectionTone}`}>{connectionLabel}</span>
-          <span className="endpoint-label">{summary.connection.endpoint}</span>
         </div>
         <div className="metrics-grid">
           <MetricCard label="Targets" value={formatNumber(summary.total)} tone="neutral" />
           <MetricCard label="ALLY" value={formatNumber(summary.ally)} tone="ally" />
           <MetricCard label="ENEMY" value={formatNumber(summary.enemy)} tone="enemy" />
-          <MetricCard label="Stale > 5s" value={formatNumber(summary.stale)} tone="warn" />
-        </div>
-      </div>
-
-      <div className="panel-section compact-section">
-        <div className="mini-metrics">
-          <div>
-            <span>Last batch</span>
-            <strong>{formatNumber(summary.lastBatchSize)}</strong>
-          </div>
-          <div>
-            <span>Flush age</span>
-            <strong>{lastFlushAge}</strong>
-          </div>
-          <div>
-            <span>Source update</span>
-            <strong>{sourceUpdatedAt}</strong>
-          </div>
+          <MetricCard label="UNDEFINED" value={formatNumber(summary.undefined)} tone="warn" />
         </div>
       </div>
 

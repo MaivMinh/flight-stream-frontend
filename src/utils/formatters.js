@@ -15,7 +15,8 @@ export function formatRelativeTime(timestamp) {
     return "n/a";
   }
 
-  const seconds = Math.max(0, Math.floor(Date.now() / 1000) - Number(timestamp));
+  const elapsedMs = Math.max(0, Date.now() - Number(timestamp));
+  const seconds = Math.floor(elapsedMs / 1000);
 
   if (seconds < 1) {
     return "just now";
@@ -27,6 +28,25 @@ export function formatRelativeTime(timestamp) {
 
   const minutes = Math.floor(seconds / 60);
   return `${minutes}m ago`;
+}
+
+export function formatLatency(value) {
+  if (value === null || value === undefined || value === "") {
+    return "n/a";
+  }
+
+  const latencyMs = Number(value);
+
+  if (!Number.isFinite(latencyMs) || latencyMs < 0) {
+    return "n/a";
+  }
+
+  if (latencyMs < 1000) {
+    return `${Math.round(latencyMs)} ms`;
+  }
+
+  const seconds = latencyMs / 1000;
+  return seconds < 10 ? `${seconds.toFixed(1)} s` : `${Math.round(seconds)} s`;
 }
 
 export function formatConnectionLabel(status) {

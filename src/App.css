@@ -53,8 +53,7 @@
 .field-label,
 .metric-card span,
 .detail-row span,
-.endpoint-label,
-.mini-metrics span {
+.endpoint-label {
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -63,8 +62,7 @@
 
 .stats-bar strong,
 .metric-card strong,
-.detail-row strong,
-.mini-metrics strong {
+.detail-row strong {
   font-family: "JetBrains Mono", monospace;
 }
 
@@ -181,18 +179,6 @@
 
 .metric-warn strong {
   color: var(--warn);
-}
-
-.mini-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.mini-metrics > div {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 .segmented-control {
@@ -348,6 +334,10 @@
   background: var(--enemy);
 }
 
+.legend-warn {
+  background: var(--warn);
+}
+
 .legend-highlight {
   background: var(--highlight);
 }
@@ -407,7 +397,6 @@
     flex-direction: column;
   }
 
-  .mini-metrics,
   .metrics-grid {
     grid-template-columns: 1fr 1fr;
   }

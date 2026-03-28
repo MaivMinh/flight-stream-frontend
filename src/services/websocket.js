@@ -44,7 +44,7 @@ function createSeedTargets(total) {
       velocity: 180 + (index % 80) * 3,
       type: index % 4 === 0 ? "ENEMY" : "ALLY",
       status: "FLYING",
-      timestamp: Math.floor(Date.now() / 1000),
+      timestamp: Date.now(),
     };
   }
 
@@ -78,7 +78,7 @@ function startMockStream({ onBatch, onStatusChange }) {
 
     tick += 1;
     const batch = [];
-    const currentTs = Math.floor(Date.now() / 1000);
+    const currentTs = Date.now();
 
     for (let index = 0; index < MOCK_UPDATE_BATCH; index += 1) {
       const targetIndex = (tick * MOCK_UPDATE_BATCH + index * 13) % targets.length;

@@ -1,5 +1,9 @@
 import { useTargetSummary } from "../store/targetStore";
-import { formatConnectionLabel, formatNumber } from "../utils/formatters";
+import {
+  formatConnectionLabel,
+  formatLatency,
+  formatNumber,
+} from "../utils/formatters";
 
 export default function StatsBar() {
   const summary = useTargetSummary();
@@ -19,8 +23,8 @@ export default function StatsBar() {
         <strong>{formatNumber(summary.flying)}</strong>
       </div>
       <div>
-        <span className="stats-label">Last Batch</span>
-        <strong>{formatNumber(summary.lastBatchSize)}</strong>
+        <span className="stats-label">Avg Latency 1s</span>
+        <strong>{formatLatency(summary.averageLatencyMs)}</strong>
       </div>
       <div>
         <span className="stats-label">Mode</span>

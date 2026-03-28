@@ -2,9 +2,44 @@ import { useSyncExternalStore } from "react";
 
 const EMPTY_ARRAY = [];
 const DEFAULT_FILTER = "ALL";
+const UNIX_MS_THRESHOLD = 1e12;
+const LATENCY_WINDOW_MS = 1000;
+const TERMINAL_TARGET_STATUSES = new Set([
+  "COMPLETE",
+  "COMPLETED",
+  "DONE",
+  "FINISH",
+  "FINISHED",
+]);
 
-function nowUnixSeconds() {
-  return Math.floor(Date.now() / 1000);
+function nowTimestampMs() {
+  return Date.now();
+}
+
+function normalizeTimestampMs(timestamp) {
+  const value = Number(timestamp);
+
+  if (!Number.isFinite(value) || value <= 0) {
+    return nowTimestampMs();
+  }
+
+  return value < UNIX_MS_THRESHOLD ? Math.round(value * 1000) : value;
+}
+
+function normalizeTargetId(rawTarget) {
+  const id = Number(rawTarget?.id);
+  return Number.isFinite(id) ? id : null;
+}
+
+function normalizeTargetStatus(rawTarget) {
+  return String(rawTarget?.status ?? "UNKNOWN").toUpperCase();
+}
+
+function isCompletedTarget(rawTarget) {
+  return (
+    rawTarget?.completed === true ||
+    TERMINAL_TARGET_STATUSES.has(normalizeTargetStatus(rawTarget))
+  );
 }
 
 function normalizeTarget(rawTarget) {
@@ -30,7 +65,7 @@ function normalizeTarget(rawTarget) {
     velocity: Number.isFinite(velocity) ? velocity : 0,
     type: String(rawTarget.type ?? "UNKNOWN").toUpperCase(),
     status: String(rawTarget.status ?? "UNKNOWN").toUpperCase(),
-    timestamp: Number(rawTarget.timestamp ?? nowUnixSeconds()),
+    timestamp: normalizeTimestampMs(rawTarget.timestamp),
   };
 }
 
@@ -40,15 +75,18 @@ class RealtimeTargetStore {
     this.pending = new Map();
     this.listeners = new Set();
     this.flushHandle = null;
+    this.latencyWindowHandle = null;
+    this.latencyWindow = null;
     this.revision = 0;
     this.summary = {
       total: 0,
       ally: 0,
       enemy: 0,
-      unknown: 0,
+      undefined: 0,
       flying: 0,
       stale: 0,
       lastBatchSize: 0,
+      averageLatencyMs: null,
       lastEventAt: 0,
       lastFlushAt: 0,
       latestSourceTimestamp: 0,
@@ -97,13 +135,32 @@ class RealtimeTargetStore {
 
     const eventAt = Date.now();
     let accepted = 0;
+    let totalLatencyMs = 0;
 
     for (const rawTarget of batch) {
+      const targetId = normalizeTargetId(rawTarget);
+      const targetTimestamp = normalizeTimestampMs(rawTarget?.timestamp);
+
+      if (targetId !== null && isCompletedTarget(rawTarget)) {
+        this.pending.set(targetId, {
+          action: "remove",
+          id: targetId,
+          timestamp: targetTimestamp,
+        });
+        totalLatencyMs += Math.max(0, eventAt - targetTimestamp);
+        accepted += 1;
+        continue;
+      }
+
       const target = normalizeTarget(rawTarget);
       if (!target) {
         continue;
       }
-      this.pending.set(target.id, target);
+      this.pending.set(target.id, {
+        action: "upsert",
+        target,
+      });
+      totalLatencyMs += Math.max(0, eventAt - target.timestamp);
       accepted += 1;
     }
 
@@ -113,6 +170,7 @@ class RealtimeTargetStore {
 
     this.summary.lastBatchSize = accepted;
     this.summary.lastEventAt = eventAt;
+    this.recordLatencySample(eventAt, totalLatencyMs, accepted);
 
     if (this.flushHandle !== null) {
       return;
@@ -132,7 +190,23 @@ class RealtimeTargetStore {
     const pendingTargets = Array.from(this.pending.values());
     this.pending.clear();
 
-    for (const nextTarget of pendingTargets) {
+    for (const pendingTarget of pendingTargets) {
+      if (pendingTarget.action === "remove") {
+        const previousTarget = this.targets.get(pendingTarget.id);
+        if (!previousTarget) {
+          continue;
+        }
+
+        this.targets.delete(pendingTarget.id);
+        this.removeSummaryCounters(previousTarget);
+        this.summary.latestSourceTimestamp = Math.max(
+          this.summary.latestSourceTimestamp,
+          pendingTarget.timestamp,
+        );
+        continue;
+      }
+
+      const nextTarget = pendingTarget.target;
       const previousTarget = this.targets.get(nextTarget.id);
       this.targets.set(nextTarget.id, nextTarget);
       this.updateSummaryCounters(previousTarget, nextTarget);
@@ -178,7 +252,7 @@ class RealtimeTargetStore {
       return;
     }
 
-    this.summary.unknown += delta;
+    this.summary.undefined += delta;
   }
 
   incrementFlying(status, delta) {
@@ -187,12 +261,78 @@ class RealtimeTargetStore {
     }
   }
 
+  removeSummaryCounters(target) {
+    this.incrementType(target.type, -1);
+    this.incrementFlying(target.status, -1);
+  }
+
+  recordLatencySample(receivedAt, totalLatencyMs, count) {
+    if (!this.latencyWindow || receivedAt - this.latencyWindow.startedAt >= LATENCY_WINDOW_MS) {
+      this.flushLatencyWindow(receivedAt);
+      this.latencyWindow = {
+        startedAt: receivedAt,
+        totalLatencyMs: 0,
+        count: 0,
+      };
+      this.scheduleLatencyWindowCommit(receivedAt);
+    }
+
+    this.latencyWindow.totalLatencyMs += totalLatencyMs;
+    this.latencyWindow.count += count;
+  }
+
+  flushLatencyWindow() {
+    if (!this.latencyWindow || this.latencyWindow.count === 0) {
+      if (this.latencyWindowHandle !== null) {
+        window.clearTimeout(this.latencyWindowHandle);
+        this.latencyWindowHandle = null;
+      }
+      this.latencyWindow = null;
+      return;
+    }
+
+    if (this.latencyWindowHandle !== null) {
+      window.clearTimeout(this.latencyWindowHandle);
+      this.latencyWindowHandle = null;
+    }
+
+    const previousAverage = this.summary.averageLatencyMs;
+
+    if (this.latencyWindow?.count > 0) {
+      this.summary.averageLatencyMs = Math.round(
+        this.latencyWindow.totalLatencyMs / this.latencyWindow.count,
+      );
+      this.latencyWindow = null;
+    } else {
+      this.summary.averageLatencyMs = null;
+    }
+
+    if (previousAverage !== this.summary.averageLatencyMs) {
+      this.emit();
+    }
+  }
+
+  scheduleLatencyWindowCommit(currentTime) {
+    if (!this.latencyWindow) {
+      return;
+    }
+
+    const commitInMs = Math.max(
+      0,
+      this.latencyWindow.startedAt + LATENCY_WINDOW_MS - currentTime,
+    );
+
+    this.latencyWindowHandle = window.setTimeout(() => {
+      this.flushLatencyWindow();
+    }, commitInMs);
+  }
+
   countStaleTargets() {
-    const currentTs = nowUnixSeconds();
+    const currentTs = nowTimestampMs();
     let stale = 0;
 
     for (const target of this.targets.values()) {
-      if (currentTs - target.timestamp > 5) {
+      if (currentTs - target.timestamp > 5000) {
         stale += 1;
       }
     }

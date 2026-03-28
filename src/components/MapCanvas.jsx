@@ -37,7 +37,9 @@ function getFillColor(target, highlightedId) {
       : [88, 177, 255, 200];
   }
 
-  return [160, 174, 192, 180];
+  return target.status === "FLYING"
+    ? [255, 184, 92, 210]
+    : [255, 145, 92, 200];
 }
 
 function getRadius(target, highlightedId) {
@@ -150,11 +152,7 @@ function MapCanvasComponent({ filterType, highlightedId, onHighlight }) {
         getCursor={({ isHovering }) => (isHovering ? "pointer" : "grab")}
       />
 
-      <div className="map-overlay map-overlay-top">
-        <div>
-          <p className="eyebrow">Realtime Map</p>
-          <h1>10,000+ targets / delta update / GPU render</h1>
-        </div>
+      <div className="map-overlay map-overlay-top" style={{ left: "auto", right: 16 }}>
         <div className="map-chip-row">
           <span className="map-chip">Visible {formatNumber(targets.length)}</span>
           <span className="map-chip">Filter {filterType}</span>
@@ -164,6 +162,7 @@ function MapCanvasComponent({ filterType, highlightedId, onHighlight }) {
       <div className="map-overlay map-overlay-bottom">
         <span className="legend-dot legend-ally" /> ALLY
         <span className="legend-dot legend-enemy" /> ENEMY
+        <span className="legend-dot legend-warn" /> UNDEFINED
         <span className="legend-dot legend-highlight" /> HIGHLIGHT
       </div>
 
