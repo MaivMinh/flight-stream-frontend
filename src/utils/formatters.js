@@ -7,7 +7,12 @@ export function formatMeters(value) {
 }
 
 export function formatVelocity(value) {
-  return `${formatNumber(Math.round(Number(value ?? 0)))} kt`;
+  return `${formatNumber(Math.round(Number(value ?? 0)))} m/s`;
+}
+
+export function formatAngularVelocity(value) {
+  const angularVelocity = Number(value ?? 0);
+  return `${Number.isFinite(angularVelocity) ? angularVelocity.toFixed(4) : "0.0000"} rad/s`;
 }
 
 export function formatRelativeTime(timestamp) {

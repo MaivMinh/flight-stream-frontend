@@ -52,6 +52,32 @@ function normalizeTarget(rawTarget) {
   const lon = Number(rawTarget.lon);
   const alt = Number(rawTarget.alt ?? 0);
   const velocity = Number(rawTarget.velocity ?? 0);
+  const angularVelocity =
+    rawTarget.angularVelocity === null || rawTarget.angularVelocity === undefined
+      ? null
+      : Number(rawTarget.angularVelocity);
+  const centerLat =
+    rawTarget.centerLat === null || rawTarget.centerLat === undefined
+      ? null
+      : Number(rawTarget.centerLat);
+  const centerLon =
+    rawTarget.centerLon === null || rawTarget.centerLon === undefined
+      ? null
+      : Number(rawTarget.centerLon);
+  const radius =
+    rawTarget.radius === null || rawTarget.radius === undefined ? null : Number(rawTarget.radius);
+  const endLat =
+    rawTarget.endLat === null || rawTarget.endLat === undefined ? null : Number(rawTarget.endLat);
+  const endLon =
+    rawTarget.endLon === null || rawTarget.endLon === undefined ? null : Number(rawTarget.endLon);
+  const nextLat =
+    rawTarget.nextLat === null || rawTarget.nextLat === undefined
+      ? null
+      : Number(rawTarget.nextLat);
+  const nextLon =
+    rawTarget.nextLon === null || rawTarget.nextLon === undefined
+      ? null
+      : Number(rawTarget.nextLon);
 
   if (!Number.isFinite(id) || !Number.isFinite(lat) || !Number.isFinite(lon)) {
     return null;
@@ -63,6 +89,14 @@ function normalizeTarget(rawTarget) {
     lon,
     alt: Number.isFinite(alt) ? alt : 0,
     velocity: Number.isFinite(velocity) ? velocity : 0,
+    angularVelocity: Number.isFinite(angularVelocity) ? angularVelocity : null,
+    centerLat: Number.isFinite(centerLat) ? centerLat : null,
+    centerLon: Number.isFinite(centerLon) ? centerLon : null,
+    radius: Number.isFinite(radius) ? radius : null,
+    endLat: Number.isFinite(endLat) ? endLat : null,
+    endLon: Number.isFinite(endLon) ? endLon : null,
+    nextLat: Number.isFinite(nextLat) ? nextLat : null,
+    nextLon: Number.isFinite(nextLon) ? nextLon : null,
     type: String(rawTarget.type ?? "UNKNOWN").toUpperCase(),
     status: String(rawTarget.status ?? "UNKNOWN").toUpperCase(),
     timestamp: normalizeTimestampMs(rawTarget.timestamp),

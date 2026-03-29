@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTargetById, useTargetSummary } from "../store/targetStore";
 import {
+  formatAngularVelocity,
   formatConnectionLabel,
   formatMeters,
   formatNumber,
@@ -46,6 +47,26 @@ export default function ControlPanel({
       ["Status", highlightedTarget.status],
       ["Altitude", formatMeters(highlightedTarget.alt)],
       ["Velocity", formatVelocity(highlightedTarget.velocity)],
+      ...(highlightedTarget.angularVelocity !== null
+        ? [["Angular Velocity", formatAngularVelocity(highlightedTarget.angularVelocity)]]
+        : []),
+      ...(highlightedTarget.centerLat !== null
+        ? [["Center Lat", highlightedTarget.centerLat.toFixed(5)]]
+        : []),
+      ...(highlightedTarget.centerLon !== null
+        ? [["Center Lon", highlightedTarget.centerLon.toFixed(5)]]
+        : []),
+      ...(highlightedTarget.radius !== null
+        ? [["Radius", formatMeters(highlightedTarget.radius)]]
+        : []),
+      ...(highlightedTarget.endLat !== null ? [["End Lat", highlightedTarget.endLat.toFixed(4)]] : []),
+      ...(highlightedTarget.endLon !== null ? [["End Lon", highlightedTarget.endLon.toFixed(4)]] : []),
+      ...(highlightedTarget.nextLat !== null
+        ? [["Next Lat", highlightedTarget.nextLat.toFixed(4)]]
+        : []),
+      ...(highlightedTarget.nextLon !== null
+        ? [["Next Lon", highlightedTarget.nextLon.toFixed(4)]]
+        : []),
       ["Updated", formatRelativeTime(highlightedTarget.timestamp)],
       ["Position", `${highlightedTarget.lat.toFixed(5)}, ${highlightedTarget.lon.toFixed(5)}`],
     ];
