@@ -17,33 +17,33 @@ export function formatAngularVelocity(value) {
 
 export function formatRelativeTime(timestamp) {
   if (!timestamp) {
-    return "n/a";
+    return "không có";
   }
 
   const elapsedMs = Math.max(0, Date.now() - Number(timestamp));
   const seconds = Math.floor(elapsedMs / 1000);
 
   if (seconds < 1) {
-    return "just now";
+    return "vừa xong";
   }
 
   if (seconds < 60) {
-    return `${seconds}s ago`;
+    return `${seconds} giây trước`;
   }
 
   const minutes = Math.floor(seconds / 60);
-  return `${minutes}m ago`;
+  return `${minutes} phút trước`;
 }
 
 export function formatLatency(value) {
   if (value === null || value === undefined || value === "") {
-    return "n/a";
+    return "không có";
   }
 
   const latencyMs = Number(value);
 
   if (!Number.isFinite(latencyMs) || latencyMs < 0) {
-    return "n/a";
+    return "không có";
   }
 
   if (latencyMs < 1000) {
@@ -57,14 +57,14 @@ export function formatLatency(value) {
 export function formatConnectionLabel(status) {
   switch (status) {
     case "open":
-      return "LIVE";
+      return "TRỰC TIẾP";
     case "connecting":
-      return "CONNECTING";
+      return "ĐANG KẾT NỐI";
     case "reconnecting":
-      return "RECONNECTING";
+      return "ĐANG KẾT NỐI LẠI";
     case "error":
-      return "ERROR";
+      return "LỖI";
     default:
-      return "IDLE";
+      return "NHÀN RỖI";
   }
 }

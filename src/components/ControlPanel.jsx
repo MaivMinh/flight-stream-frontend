@@ -10,6 +10,12 @@ import {
 } from "../utils/formatters";
 
 const FILTER_OPTIONS = ["ALL", "ALLY", "ENEMY", "UNDEFINED"];
+const FILTER_LABELS = {
+  ALL: "Tất cả",
+  ALLY: "Đồng minh",
+  ENEMY: "Địch",
+  UNDEFINED: "Chưa xác định",
+};
 
 function MetricCard({ label, value, tone = "neutral" }) {
   return (
@@ -43,32 +49,36 @@ export default function ControlPanel({
     }
 
     return [
-      ["Type", highlightedTarget.type],
-      ["Status", highlightedTarget.status],
-      ["Altitude", formatMeters(highlightedTarget.alt)],
-      ["Velocity", formatVelocity(highlightedTarget.velocity)],
+      ["Loại", highlightedTarget.type],
+      ["Trạng thái", highlightedTarget.status],
+      ["Độ cao", formatMeters(highlightedTarget.alt)],
+      ["Vận tốc", formatVelocity(highlightedTarget.velocity)],
       ...(highlightedTarget.angularVelocity !== null
-        ? [["Angular Velocity", formatAngularVelocity(highlightedTarget.angularVelocity)]]
+        ? [["Vận tốc góc", formatAngularVelocity(highlightedTarget.angularVelocity)]]
         : []),
       ...(highlightedTarget.centerLat !== null
-        ? [["Center Lat", highlightedTarget.centerLat.toFixed(5)]]
+        ? [["Vĩ độ tâm", highlightedTarget.centerLat.toFixed(5)]]
         : []),
       ...(highlightedTarget.centerLon !== null
-        ? [["Center Lon", highlightedTarget.centerLon.toFixed(5)]]
+        ? [["Kinh độ tâm", highlightedTarget.centerLon.toFixed(5)]]
         : []),
       ...(highlightedTarget.radius !== null
-        ? [["Radius", formatMeters(highlightedTarget.radius)]]
+        ? [["Bán kính", formatMeters(highlightedTarget.radius)]]
         : []),
-      ...(highlightedTarget.endLat !== null ? [["End Lat", highlightedTarget.endLat.toFixed(4)]] : []),
-      ...(highlightedTarget.endLon !== null ? [["End Lon", highlightedTarget.endLon.toFixed(4)]] : []),
+      ...(highlightedTarget.endLat !== null
+        ? [["Vĩ độ đích", highlightedTarget.endLat.toFixed(4)]]
+        : []),
+      ...(highlightedTarget.endLon !== null
+        ? [["Kinh độ đích", highlightedTarget.endLon.toFixed(4)]]
+        : []),
       ...(highlightedTarget.nextLat !== null
-        ? [["Next Lat", highlightedTarget.nextLat.toFixed(4)]]
+        ? [["Vĩ độ kế tiếp", highlightedTarget.nextLat.toFixed(4)]]
         : []),
       ...(highlightedTarget.nextLon !== null
-        ? [["Next Lon", highlightedTarget.nextLon.toFixed(4)]]
+        ? [["Kinh độ kế tiếp", highlightedTarget.nextLon.toFixed(4)]]
         : []),
-      ["Updated", formatRelativeTime(highlightedTarget.timestamp)],
-      ["Position", `${highlightedTarget.lat.toFixed(5)}, ${highlightedTarget.lon.toFixed(5)}`],
+      ["Cập nhật", formatRelativeTime(highlightedTarget.timestamp)],
+      ["Vị trí", `${highlightedTarget.lat.toFixed(5)}, ${highlightedTarget.lon.toFixed(5)}`],
     ];
   }, [highlightedTarget]);
 
@@ -81,7 +91,7 @@ export default function ControlPanel({
   return (
     <aside className="control-panel">
       <div className="panel-section brand-block">
-        <h2>Realtime Tracking</h2>
+        <h2>Theo dõi thời gian thực</h2>
       </div>
 
       <div className="panel-section">
@@ -89,15 +99,15 @@ export default function ControlPanel({
           <span className={`status-pill status-${connectionTone}`}>{connectionLabel}</span>
         </div>
         <div className="metrics-grid">
-          <MetricCard label="Targets" value={formatNumber(summary.total)} tone="neutral" />
-          <MetricCard label="ALLY" value={formatNumber(summary.ally)} tone="ally" />
-          <MetricCard label="ENEMY" value={formatNumber(summary.enemy)} tone="enemy" />
-          <MetricCard label="UNDEFINED" value={formatNumber(summary.undefined)} tone="warn" />
+          <MetricCard label="Mục tiêu" value={formatNumber(summary.total)} tone="neutral" />
+          <MetricCard label="Đồng minh" value={formatNumber(summary.ally)} tone="ally" />
+          <MetricCard label="Địch" value={formatNumber(summary.enemy)} tone="enemy" />
+          <MetricCard label="Chưa xác định" value={formatNumber(summary.undefined)} tone="warn" />
         </div>
       </div>
 
       <div className="panel-section">
-        <label className="field-label">Type filter</label>
+        <label className="field-label">Lọc theo loại</label>
         <div className="segmented-control">
           {FILTER_OPTIONS.map((option) => (
             <button
@@ -106,33 +116,33 @@ export default function ControlPanel({
               className={option === filterType ? "segment active" : "segment"}
               onClick={() => onFilterChange(option)}
             >
-              {option}
+              {FILTER_LABELS[option]}
             </button>
           ))}
         </div>
       </div>
 
       <div className="panel-section">
-        <label className="field-label">Highlight target</label>
+        <label className="field-label">Đánh dấu mục tiêu</label>
         <form className="search-row" onSubmit={handleSubmit}>
           <input
             value={searchValue}
             onChange={(event) => setSearchValue(event.target.value.replace(/[^0-9]/g, ""))}
-            placeholder="Enter target id"
+            placeholder="Nhập ID mục tiêu"
             inputMode="numeric"
           />
-          <button type="submit">Lock</button>
+          <button type="submit">Khóa</button>
         </form>
         <button type="button" className="clear-button" onClick={() => onHighlight(null)}>
-          Clear highlight
+          Bỏ đánh dấu
         </button>
       </div>
 
       <div className="panel-section detail-section">
         <div className="detail-header">
           <div>
-            <label className="field-label">Selected target</label>
-            <h3>{highlightedId ? `#${highlightedId}` : "No target selected"}</h3>
+            <label className="field-label">Mục tiêu đang chọn</label>
+            <h3>{highlightedId ? `#${highlightedId}` : "Chưa chọn mục tiêu"}</h3>
           </div>
           {highlightedTarget && (
             <span className={`type-badge type-${highlightedTarget.type.toLowerCase()}`}>
@@ -153,8 +163,8 @@ export default function ControlPanel({
         ) : (
           <p className="empty-state">
             {highlightedId
-              ? "Target chưa có trong store hoặc chưa nhận batch tương ứng."
-              : "Click marker trên map hoặc nhập id để lock target."}
+              ? "Mục tiêu chưa có trong store hoặc chưa nhận batch tương ứng."
+              : "Bấm marker trên bản đồ hoặc nhập ID để khóa mục tiêu."}
           </p>
         )}
       </div>

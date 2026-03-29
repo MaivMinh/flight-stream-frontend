@@ -160,9 +160,9 @@ function MapCanvasComponent({ filterType, highlightedId, onHighlight }) {
       </div>
 
       <div className="map-overlay map-overlay-bottom">
-        <span className="legend-dot legend-ally" /> ALLY
-        <span className="legend-dot legend-enemy" /> ENEMY
-        <span className="legend-dot legend-warn" /> UNDEFINED
+        <span className="legend-dot legend-ally" /> Đồng minh
+        <span className="legend-dot legend-enemy" /> Địch
+        <span className="legend-dot legend-warn" /> Chưa xác định
         <span className="legend-dot legend-highlight" /> HIGHLIGHT
       </div>
 
