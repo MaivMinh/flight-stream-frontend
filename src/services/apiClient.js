@@ -1,7 +1,7 @@
 import axios from "axios";
 
 /// Cấu hình chung.
-const API_BASE_URL = "http://localhost:8080/";
+const API_BASE_URL = "http://103.90.224.152:80/";
 
 /// Tạo instance tập trung.
 const apiClient = axios.create({

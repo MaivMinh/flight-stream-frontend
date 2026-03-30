@@ -127,7 +127,7 @@ class RealtimeTargetStore {
     };
     this.connection = {
       status: "idle",
-      endpoint: "ws://localhost:8080/ws/events",
+      endpoint: "ws://103.90.224.152:80/ws/events",
       retryCount: 0,
       lastError: "",
       connectedAt: 0,

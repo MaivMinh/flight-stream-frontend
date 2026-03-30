@@ -1,5 +1,5 @@
 const DEFAULT_WS_URL =
-  import.meta.env.VITE_TARGET_WS_URL ?? "ws://localhost:8080/ws/events";
+  import.meta.env.VITE_TARGET_WS_URL ?? "ws://103.90.224.152:80/ws/events";
 const ENABLE_MOCK = import.meta.env.VITE_ENABLE_WS_MOCK === "true";
 const MOCK_TOTAL_TARGETS = Number(import.meta.env.VITE_MOCK_TARGET_COUNT ?? 12000);
 const MOCK_UPDATE_BATCH = Number(import.meta.env.VITE_MOCK_UPDATE_BATCH ?? 1800);

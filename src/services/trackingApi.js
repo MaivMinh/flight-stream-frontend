@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const TRACKING_API_BASE_URL = "http://localhost:8081";
+const TRACKING_API_BASE_URL = "http://103.90.224.152:80";
 const UNIX_MS_THRESHOLD = 1e12;
 
 function normalizeTimestampMs(timestamp) {
