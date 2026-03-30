@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./App.css";
 import ControlPanel from "./components/ControlPanel";
+import FlightHistoryDialog from "./components/FlightHistoryDialog";
 import MapCanvas from "./components/MapCanvas";
 import StatsBar from "./components/StatsBar";
 import useTargetStream from "./hooks/useTargetStream";
@@ -10,6 +11,7 @@ export default function App() {
 
   const [filterType, setFilterType] = useState("ALL");
   const [highlightedId, setHighlightedId] = useState(null);
+  const [historyTargetId, setHistoryTargetId] = useState(null);
 
   return (
     <div className="app-shell">
@@ -22,6 +24,11 @@ export default function App() {
           onFilterChange={setFilterType}
           highlightedId={highlightedId}
           onHighlight={setHighlightedId}
+          onOpenHistory={() => {
+            if (highlightedId) {
+              setHistoryTargetId(highlightedId);
+            }
+          }}
         />
 
         <MapCanvas
@@ -30,6 +37,12 @@ export default function App() {
           onHighlight={setHighlightedId}
         />
       </main>
+
+      <FlightHistoryDialog
+        open={historyTargetId !== null}
+        targetId={historyTargetId}
+        onClose={() => setHistoryTargetId(null)}
+      />
     </div>
   );
 }

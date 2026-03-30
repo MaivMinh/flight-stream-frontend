@@ -31,6 +31,7 @@ export default function ControlPanel({
   onFilterChange,
   highlightedId,
   onHighlight,
+  onOpenHistory,
 }) {
   const summary = useTargetSummary();
   const highlightedTarget = useTargetById(highlightedId);
@@ -136,6 +137,11 @@ export default function ControlPanel({
         <button type="button" className="clear-button" onClick={() => onHighlight(null)}>
           Bỏ đánh dấu
         </button>
+        {highlightedId && (
+          <button type="button" className="history-button" onClick={onOpenHistory}>
+            Lịch sử bay
+          </button>
+        )}
       </div>
 
       <div className="panel-section detail-section">

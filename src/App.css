@@ -190,7 +190,10 @@
 
 .segment,
 .search-row button,
-.clear-button {
+.clear-button,
+.history-button,
+.history-dialog-close,
+.history-item {
   border: 1px solid rgba(124, 150, 142, 0.18);
   background: rgba(255, 255, 255, 0.04);
   color: #eef8f3;
@@ -224,7 +227,9 @@
 }
 
 .search-row button,
-.clear-button {
+.clear-button,
+.history-button,
+.history-dialog-close {
   border-radius: 14px;
   padding: 12px;
 }
@@ -232,6 +237,13 @@
 .clear-button {
   width: 100%;
   margin-top: 10px;
+}
+
+.history-button {
+  width: 100%;
+  margin-top: 10px;
+  background: linear-gradient(135deg, rgba(40, 132, 255, 0.22), rgba(17, 53, 102, 0.34));
+  border-color: rgba(69, 156, 255, 0.36);
 }
 
 .detail-header {
@@ -369,6 +381,172 @@
   color: var(--text-dim);
 }
 
+.history-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(4, 10, 14, 0.68);
+  backdrop-filter: blur(10px);
+}
+
+.history-dialog {
+  width: min(1320px, 100%);
+  height: min(88vh, 860px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+  border-radius: 28px;
+  border: 1px solid var(--panel-border);
+  background: rgba(7, 16, 21, 0.96);
+  box-shadow: 0 32px 100px rgba(0, 0, 0, 0.42);
+}
+
+.history-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.history-dialog-header h2 {
+  margin: 6px 0 0;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.history-dialog-close {
+  min-width: 92px;
+}
+
+.history-dialog-body {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.history-list-panel,
+.history-map-panel {
+  min-height: 0;
+  border-radius: 22px;
+  border: 1px solid rgba(133, 160, 148, 0.18);
+  overflow: hidden;
+}
+
+.history-list-panel {
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.history-list-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(120, 144, 136, 0.12);
+  color: var(--text-dim);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.history-state {
+  margin: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  color: #d3dfda;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.history-state-loading {
+  color: #dce9ff;
+  background: rgba(40, 132, 255, 0.12);
+}
+
+.history-state-error {
+  color: #ffd8c9;
+  background: rgba(255, 99, 88, 0.12);
+}
+
+.history-list {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.history-item {
+  width: 100%;
+  padding: 14px;
+  border-radius: 18px;
+  text-align: left;
+}
+
+.history-item.active {
+  background: linear-gradient(135deg, rgba(40, 132, 255, 0.18), rgba(13, 30, 54, 0.4));
+  border-color: rgba(69, 156, 255, 0.36);
+}
+
+.history-item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.history-item-top strong,
+.history-item-grid strong {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.history-item-top span,
+.history-item-grid span {
+  color: var(--text-dim);
+}
+
+.history-item-grid {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 8px 10px;
+  font-size: 13px;
+}
+
+.history-map-panel {
+  position: relative;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.history-map-overlay {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(7, 18, 24, 0.82);
+  border: 1px solid rgba(133, 160, 148, 0.18);
+  backdrop-filter: blur(18px);
+  font-size: 12px;
+}
+
+.history-map-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #2884ff;
+  box-shadow: 0 0 0 4px rgba(40, 132, 255, 0.16);
+}
+
 @media (max-width: 1080px) {
   .content-shell {
     grid-template-columns: 1fr;
@@ -381,6 +559,15 @@
 
   .map-panel {
     min-height: 54vh;
+  }
+
+  .history-dialog {
+    height: min(92vh, 920px);
+  }
+
+  .history-dialog-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 300px minmax(0, 1fr);
   }
 }
 
@@ -403,5 +590,27 @@
 
   .search-row {
     grid-template-columns: 1fr;
+  }
+
+  .history-dialog-backdrop {
+    padding: 12px;
+  }
+
+  .history-dialog {
+    padding: 16px;
+    gap: 14px;
+    border-radius: 22px;
+  }
+
+  .history-dialog-header {
+    flex-direction: column;
+  }
+
+  .history-dialog-header h2 {
+    font-size: 22px;
+  }
+
+  .history-dialog-body {
+    grid-template-rows: 240px minmax(0, 1fr);
   }
 }
