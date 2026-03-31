@@ -19,6 +19,16 @@ function normalizeCoordinate(value) {
   return Number.isFinite(numericValue) ? numericValue : null;
 }
 
+function normalizeDayOffset(day) {
+  const numericDay = Number(day);
+
+  if (!Number.isInteger(numericDay)) {
+    return 0;
+  }
+
+  return Math.min(7, Math.max(0, numericDay));
+}
+
 function pickHistoryArray(payload) {
   if (Array.isArray(payload)) {
     return payload;
@@ -87,10 +97,13 @@ function normalizeHistoryPoint(point, index) {
   };
 }
 
-export async function fetchTargetTrackingHistory(targetId, signal) {
+export async function fetchTargetTrackingHistory(targetId, day, signal) {
   const response = await axios.get(
     `${TRACKING_API_BASE_URL}/api/tracking/targets/${targetId}`,
-    { signal },
+    {
+      params: { day: normalizeDayOffset(day) },
+      signal,
+    },
   );
   const rawHistory = pickHistoryArray(response.data);
 

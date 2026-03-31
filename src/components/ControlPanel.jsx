@@ -35,10 +35,12 @@ export default function ControlPanel({
 }) {
   const summary = useTargetSummary();
   const highlightedTarget = useTargetById(highlightedId);
-  const [searchValue, setSearchValue] = useState(highlightedId ? String(highlightedId) : "");
+  const [searchValue, setSearchValue] = useState(
+    highlightedId !== null ? String(highlightedId) : "",
+  );
 
   useEffect(() => {
-    setSearchValue(highlightedId ? String(highlightedId) : "");
+    setSearchValue(highlightedId !== null ? String(highlightedId) : "");
   }, [highlightedId]);
 
   const connectionLabel = formatConnectionLabel(summary.connection.status);
@@ -137,7 +139,7 @@ export default function ControlPanel({
         <button type="button" className="clear-button" onClick={() => onHighlight(null)}>
           Bỏ đánh dấu
         </button>
-        {highlightedId && (
+        {highlightedId !== null && (
           <button type="button" className="history-button" onClick={onOpenHistory}>
             Lịch sử bay
           </button>
@@ -148,7 +150,7 @@ export default function ControlPanel({
         <div className="detail-header">
           <div>
             <label className="field-label">Mục tiêu đang chọn</label>
-            <h3>{highlightedId ? `#${highlightedId}` : "Chưa chọn mục tiêu"}</h3>
+            <h3>{highlightedId !== null ? `#${highlightedId}` : "Chưa chọn mục tiêu"}</h3>
           </div>
           {highlightedTarget && (
             <span className={`type-badge type-${highlightedTarget.type.toLowerCase()}`}>
@@ -168,7 +170,7 @@ export default function ControlPanel({
           </div>
         ) : (
           <p className="empty-state">
-            {highlightedId
+            {highlightedId !== null
               ? "Mục tiêu chưa có trong store hoặc chưa nhận batch tương ứng."
               : "Bấm marker trên bản đồ hoặc nhập ID để khóa mục tiêu."}
           </p>

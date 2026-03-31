@@ -25,7 +25,7 @@ export default function App() {
           highlightedId={highlightedId}
           onHighlight={setHighlightedId}
           onOpenHistory={() => {
-            if (highlightedId) {
+            if (highlightedId !== null) {
               setHistoryTargetId(highlightedId);
             }
           }}

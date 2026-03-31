@@ -15,6 +15,11 @@ const INITIAL_VIEW_STATE = {
   bearing: 0,
 };
 
+const HISTORY_DAY_OPTIONS = Array.from({ length: 8 }, (_, day) => ({
+  value: day,
+  label: day === 0 ? "Hôm nay" : `${day} ngày trước`,
+}));
+
 function formatAbsoluteDateTime(timestamp) {
   if (!timestamp) {
     return "Không có thời gian";
@@ -37,6 +42,18 @@ function formatOptionalMeters(value) {
 
 function formatOptionalVelocity(value) {
   return value === null ? "Không có" : formatVelocity(value);
+}
+
+function formatHistoryDate(dayOffset) {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - dayOffset);
+
+  return new Intl.DateTimeFormat("vi-VN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
 }
 
 function computeViewState(historyPoints, activePoint) {
@@ -81,6 +98,7 @@ function computeViewState(historyPoints, activePoint) {
 export default function FlightHistoryDialog({ open, targetId, onClose }) {
   const [historyPoints, setHistoryPoints] = useState([]);
   const [selectedPointKey, setSelectedPointKey] = useState(null);
+  const [selectedDay, setSelectedDay] = useState(0);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const [viewState, setViewState] = useState(INITIAL_VIEW_STATE);
@@ -91,8 +109,19 @@ export default function FlightHistoryDialog({ open, targetId, onClose }) {
     [historyPoints, selectedPointKey],
   );
 
+  const selectedDayLabel =
+    HISTORY_DAY_OPTIONS.find((option) => option.value === selectedDay)?.label ?? "Hôm nay";
+
   useEffect(() => {
-    if (!open || !targetId) {
+    if (!open) {
+      return;
+    }
+
+    setSelectedDay(0);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || targetId === null || targetId === undefined) {
       return undefined;
     }
 
@@ -103,7 +132,7 @@ export default function FlightHistoryDialog({ open, targetId, onClose }) {
     setHistoryPoints([]);
     setSelectedPointKey(null);
 
-    fetchTargetTrackingHistory(targetId, abortController.signal)
+    fetchTargetTrackingHistory(targetId, selectedDay, abortController.signal)
       .then((nextHistoryPoints) => {
         setHistoryPoints(nextHistoryPoints);
         setSelectedPointKey(nextHistoryPoints[0]?.pointKey ?? null);
@@ -119,7 +148,7 @@ export default function FlightHistoryDialog({ open, targetId, onClose }) {
       });
 
     return () => abortController.abort();
-  }, [open, targetId]);
+  }, [open, selectedDay, targetId]);
 
   useEffect(() => {
     if (!open) {
@@ -221,21 +250,48 @@ export default function FlightHistoryDialog({ open, targetId, onClose }) {
 
         <div className="history-dialog-body">
           <div className="history-list-panel">
+            <div className="history-filter-row">
+              <div>
+                <span className="field-label">Thời điểm lấy dữ liệu</span>
+                <strong>{formatHistoryDate(selectedDay)}</strong>
+              </div>
+              <label className="history-filter-select-wrap">
+                <select
+                  aria-label="Chọn ngày lịch sử bay"
+                  className="history-filter-select"
+                  value={selectedDay}
+                  onChange={(event) => setSelectedDay(Number(event.target.value))}
+                >
+                  {HISTORY_DAY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
             <div className="history-list-summary">
               <span>{historyPoints.length} vị trí</span>
-              {activePoint && <span>Đang chọn #{activePoint.seq}</span>}
+              {activePoint ? (
+                <span>Đang chọn #{activePoint.seq}</span>
+              ) : (
+                <span>{selectedDayLabel}</span>
+              )}
             </div>
 
             {status === "loading" && (
               <div className="history-state history-state-loading">
-                Đang tải lịch sử bay từ API...
+                Đang tải lịch sử bay cho {selectedDayLabel.toLowerCase()}...
               </div>
             )}
 
             {status === "error" && <div className="history-state history-state-error">{error}</div>}
 
             {status === "success" && historyPoints.length === 0 && (
-              <div className="history-state">Không có dữ liệu lịch sử cho mục tiêu này.</div>
+              <div className="history-state">
+                Không có dữ liệu lịch sử cho mục tiêu này ở mốc {selectedDayLabel.toLowerCase()}.
+              </div>
             )}
 
             {historyPoints.length > 0 && (
